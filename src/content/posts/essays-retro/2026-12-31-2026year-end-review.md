@@ -2,7 +2,7 @@
 title: "2026 연말 리뷰"
 date: 2026-12-31
 category: essays-retro
-tags: [retrospective, year-end, 2026]
+tags: [retrospective, year-end, "2026"]
 summary: "2026년의 한 해를 되돌아보며"
 draft: false
 ---

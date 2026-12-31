@@ -13,7 +13,9 @@ const posts = defineCollection({
       'investing-macro',
       'essays-retro',
     ]),
-    tags: z.array(z.string()).default([]),
+    tags: z
+      .array(z.union([z.string(), z.number()]).transform(String))
+      .default([]),
     summary: z.string(),
     draft: z.boolean().default(false),
   }),
