@@ -1,0 +1,179 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Giscus from '../../components/Giscus.astro';
+import { estimateReadingTime, formatDate, getCategoryMeta } from '../../config/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const sorted = posts.sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime()
+  );
+
+  return sorted.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: sorted[index + 1] ?? null,
+      nextPost: sorted[index - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const category = getCategoryMeta(post.data.category);
+const readingTime = estimateReadingTime(post.body ?? '');
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.summary}
+  type="article"
+  publishedTime={post.data.date.toISOString()}
+>
+  <article class="article-layout">
+    <div class="container-read">
+      <a href="/" class="article-back">
+        <span aria-hidden="true">←</span>
+        <span>모든 노트로 돌아가기</span>
+      </a>
+
+      <header class="article-header">
+        <div class="article-meta-row">
+          <a
+            href={`/?category=${post.data.category}`}
+            class="post-cat-label"
+          >
+            {category.label}
+          </a>
+          <time datetime={post.data.date.toISOString()}>
+            {formatDate(post.data.date)}
+          </time>
+          {post.data.updated && (
+            <span>· 수정 {formatDate(post.data.updated)}</span>
+          )}
+          <span>· {readingTime}분 읽기</span>
+        </div>
+
+        <h1 class="article-title">{post.data.title}</h1>
+        <p class="article-summary">{post.data.summary}</p>
+
+        {post.data.tags.length > 0 && (
+          <div class="tag-row">
+            {post.data.tags.map((tag) => (
+              <a
+                href={`/?tag=${encodeURIComponent(tag)}`}
+                class="tag-chip"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <div class="prose" id="article-content">
+        <Content />
+      </div>
+
+      {(prevPost || nextPost) && (
+        <nav class="post-nav" aria-label="이전 및 다음 글">
+          {prevPost && (
+            <a href={`/posts/${prevPost.id}/`} class="post-nav-link prev">
+              <span class="post-nav-label">← 이전 글</span>
+              <span class="post-nav-title">{prevPost.data.title}</span>
+            </a>
+          )}
+          {nextPost && (
+            <a href={`/posts/${nextPost.id}/`} class="post-nav-link next">
+              <span class="post-nav-label">다음 글 →</span>
+              <span class="post-nav-title">{nextPost.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+
+      <Giscus />
+    </div>
+
+    {tocHeadings.length >= 2 && (
+      <aside class="toc-panel" aria-label="목차">
+        <p class="toc-title">On this page</p>
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li class={`toc-item depth-${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </article>
+
+  <script is:inline>
+    (() => {
+      // Add copy button to every code block
+      const pres = document.querySelectorAll('#article-content pre');
+      pres.forEach((pre) => {
+        if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-code-btn';
+        btn.textContent = 'Copy';
+        btn.setAttribute('aria-label', '코드 복사');
+        btn.addEventListener('click', async () => {
+          const text = pre.textContent || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = 'Copied';
+            setTimeout(() => {
+              btn.textContent = 'Copy';
+            }, 1400);
+          } catch {
+            btn.textContent = 'Failed';
+            setTimeout(() => {
+              btn.textContent = 'Copy';
+            }, 1400);
+          }
+        });
+        wrapper.appendChild(btn);
+      });
+
+      // Highlight active heading in TOC
+      const tocLinks = Array.from(document.querySelectorAll('.toc-item a'));
+      if (!tocLinks.length) return;
+
+      const headings = tocLinks
+        .map((a) => {
+          const id = decodeURIComponent((a.getAttribute('href') || '').slice(1));
+          return document.getElementById(id);
+        })
+        .filter(Boolean);
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.id;
+            tocLinks.forEach((link) => {
+              const target = decodeURIComponent(
+                (link.getAttribute('href') || '').slice(1)
+              );
+              link.classList.toggle('active', target === id);
+            });
+          });
+        },
+        { rootMargin: '-80px 0px -70% 0px', threshold: 0 }
+      );
+
+      headings.forEach((h) => observer.observe(h));
+    })();
+  </script>
+</BaseLayout>

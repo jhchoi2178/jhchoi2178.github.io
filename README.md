@@ -1,189 +1,80 @@
-# Hamilton <!-- omit in toc -->
+# J.H.CHOI — Research Notes & Engineering Log
 
-A minimal and beautiful Jekyll theme best for writing and note-taking.
+Astro 기반의 커스텀 정적 블로그입니다. **퍼블릭 브랜딩(GitHub 블로그)**과 **프라이빗 기록(Notion)**을 분리하고, 지속 가능하게 운영할 수 있도록 4개 대분류 구조로 설계되었습니다.
 
-The original purpose of this theme is to be a replacement of the default Jekyll theme -- [Minima](https://github.com/jekyll/minima). Hamilton is an enhancement of Minima but still, keep in minimal.
+## 1. 디렉토리 구조
 
-Please check out the [demo](https://ngzhio.github.io/jekyll-theme-hamilton/).
-
-| Skins | Displays |
-| ----- | -------- |
-| Daylight | ![screenshot](screenshot.png) |
-| Sunrise/Sunset | ![screenshot](screenshot-sunrise.png) |
-| Midnight | ![screenshot](screenshot-midnight.png) |
-
-## Features <!-- omit in toc -->
-
-- [Jekyll SEO Tag](https://github.com/jekyll/jekyll-seo-tag)
-- [Jekyll Feed](https://github.com/jekyll/jekyll-feed)
-- [Jekyll Sitemap](https://github.com/jekyll/jekyll-sitemap)
-- [Google Analytics](https://analytics.google.com/)
-- [MathJax](https://www.mathjax.org/)
-- [Disqus](https://disqus.com/)
-- [Font Awesome](https://fontawesome.com/)
-- TOC
-- Customizable head
-- Configurable page navigation
-- Customizable styles and skins
-- Archive pages implemented in pure Liquid
-
-## Table of Contents <!-- omit in toc -->
-
-- [Installation](#installation)
-- [Configuration](#configuration)
-  - [Optional Parameters](#optional-parameters)
-- [Archive Pages](#archive-pages)
-- [MathJax](#mathjax)
-- [TOC](#toc)
-- [Customization](#customization)
-  - [Metadata](#metadata)
-  - [Navigation](#navigation)
-  - [Social Media](#social-media)
-  - [Skins](#skins)
-  - [More Customized Styles](#more-customized-styles)
-- [License](#license)
-
-## Installation
-
-You can choose one of the following methods to install Hamilton:
-
-- Directly specify the `jekyll-theme-hamilton` gem.
-
-    1. Add `gem 'jekyll-theme-hamilton'` into your `Gemfile`.
-    2. Add the below lines into your `_config.yml`.
-
-        ```yml
-        plugins:
-          - jekyll-theme-hamilton
-        ```
-
-- If your site is hosted on GitHub Pages, you can use [`jekyll-remote-theme`](https://github.com/benbalter/jekyll-remote-theme) to import the master branch of Hamilton.
-
-    1. Add `gem 'jekyll-remote-theme'` into your `Gemfile`.
-    2. Add the below lines into your `_config.yml`.
-
-        ```yml
-        plugins:
-          - jekyll-remote-theme
-
-        remote_theme: ngzhio/jekyll-theme-hamilton
-        ```
-
-## Configuration
-
-After installation, you can run `jekyll serve` to check out your site, but before that, *make sure* the below **required parameters** are configured in your `_config.yml`.
-
-| Parameters | Types | Specifications |
-|:---------- |:----- |:-------------- |
-| `title`    | string | The site title |
-| `disqus`   | string | The Disqus shortname; Unless you don't want to enable the comments system, you must specify this parameter. It is used in the production environment. |
-| `google_analytics` | string | The Google Analytics tracking ID; It is used in the production environment. |
-
-### Optional Parameters
-
-| Parameters | Types | Specifications |
-|:---------- |:----- |:-------------- |
-| `author`   | string | The name of the author of the site; It would be showed in the copyright statement. |
-| `avatar`   | string | The avatar of the author of the site. |
-| `email`    | string | The email of the author of the site. |
-| `location` | string | The current living location of the author of the site. |
-| `skin`     | string | The skin name. See more information on the [Customization](#customization) section. |
-| `lang`     | string | The language of the site; The default value is `en`. |
-| `paginate` | int    | The number of posts on each page. |
-| `date_format` | string | The date format; The default value is `%b %-d, %Y`. |
-| `subscribe` | boolean | Show the subsribe feed button. |
-
-## Archive Pages
-
-Hamilton implements some archive templates in pure Liquid. For example, if you want to create a category archive page, set the below parameters on that page:
-
-```yml
----
-layout: archive-taxonomies
-type: categories
----
+```text
+.
+├── .github/workflows/deploy.yml   # GitHub Actions 자동 빌드/배포
+├── _drafts/legacy-jekyll/         # 기존 Jekyll 포스트 및 에셋 보관 (공개 빌드 제외)
+├── public/                        # 정적 파일 (avatar.png, favicon.svg)
+├── templates/                     # 카테고리별 글 작성 템플릿 (4종)
+└── src/
+    ├── config/site.ts             # 사이트 메타데이터, 4개 카테고리, Giscus 설정
+    ├── content.config.ts          # Astro Content Collections Frontmatter 스키마
+    ├── content/posts/
+    │   ├── ai-tech/               # AI & Tech
+    │   ├── devlog-projects/       # DevLog & Projects
+    │   ├── investing-macro/       # Investing & Macro
+    │   └── essays-retro/          # Essays & Retro
+    ├── components/                # Header, Footer, Giscus
+    ├── layouts/BaseLayout.astro   # 공통 레이아웃, SEO/OG, 테마 전환
+    ├── pages/                     # index, categories, about, posts/[...slug], rss.xml, 404
+    └── styles/global.css          # 라이트/다크 디자인 시스템 (Vanilla CSS)
 ```
 
-Or a tag archive page:
+## 2. 카테고리 구조 및 작성 가이드
 
-```yml
-layout: archive-taxonomies
-type: tags
+| 카테고리 폴더 | 화면 표시명 | 포함 콘텐츠 | 권장 주기 |
+| --- | --- | --- | --- |
+| `ai-tech` | **AI & Tech** | AI Scientist 논문 리뷰, 모델 최적화, 트러블슈팅, 개발 팁 | 월 1회 (필수) |
+| `devlog-projects` | **DevLog & Projects** | Jarvis(Life OS) 개발 아키텍처·배포기, 스팀 게임 개발 일지 | 격주 ~ 월 1회 |
+| `investing-macro` | **Investing & Macro** | 기업 평가, 섹터·매크로 분석, 포트폴리오 회고 *(자산 액수 비공개)* | 월 1~2회 |
+| `essays-retro` | **Essays & Retro** | 분기 독서 서평, 연간 만다라트 회고, 전시·음악회 감상(공개 가능 선) | 분기 / 연 1회 |
+
+> **제외 대상 (Notion으로 이동)**
+> 짧은 일기, 분노 반성문, 도파민 디톡스 로그, 감정 플레이리스트, 개인 자산 액수·지출 내역, 대인관계·멘탈 기록, 단순 요리 메모.
+
+## 3. 새 글 작성 워크플로우
+
+1. `templates/{category}.md` 파일을 복사해 아래 경로에 저장합니다.
+   ```text
+   src/content/posts/{category}/{YYYY-MM-DD}-{slug}.md
+   ```
+2. Frontmatter 표준을 채웁니다 (`title`, `date`, `category`, `tags`, `summary`, `draft`).
+   ```yaml
+   ---
+   title: "글 제목"
+   date: 2027-01-15
+   category: ai-tech # ai-tech | devlog-projects | investing-macro | essays-retro
+   tags: [llm, optimization]
+   summary: "목록과 SEO 메타 설명에 표시될 1~2문장 요약"
+   draft: true # 발행 준비 완료 시 false로 변경
+   ---
+   ```
+3. 발행 시 `draft: false`로 바꾼 뒤 `main` 브랜치에 push하면 GitHub Actions가 자동으로 빌드·배포합니다.
+
+## 4. 로컬 개발 및 빌드
+
+```bash
+npm install
+npm run dev      # 로컬 미리보기 (http://localhost:4321)
+npm run build    # 프로덕션 빌드 검증 (dist/)
+npm run preview  # 빌드 결과 미리보기
 ```
 
-Or archive by years:
+## 5. GitHub Pages 배포 설정 (최초 1회)
 
-```yml
-layout: archive-years
-```
+이 저장소는 `.github/workflows/deploy.yml`을 통해 배포됩니다. GitHub 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정해 주세요.
 
-## MathJax
+## 6. 댓글 (Giscus) 연동 방법 (선택)
 
-You can enable MathJax on each post or page, just set `math: true` on that page.
+1. GitHub 저장소의 **Settings → Features → Discussions**를 활성화합니다.
+2. [giscus.app](https://giscus.app/ko)에서 저장소(`jhchoi2178/jhchoi2178.github.io`)의 `repoId`, `categoryId`를 발급받습니다.
+3. `src/config/site.ts`의 `SITE.giscus` 값을 채우고 `enabled: true`로 변경합니다.
 
-## TOC
+## 7. 운영 팁
 
-If you want to show the Table of Contents of a post or page on the left sidebar, just set `toc: true` on that page.
-
-## Customization
-
-### Metadata
-
-You can create a file `_includes/custom-head.html` in your repository, and add any metadata into that page, e.g. favicons.
-
-### Navigation
-
-You can create a file `_data/navigation.yml` to configure links to some pages. For example,
-
-```yml
-- title: About
-  url: /about/
-- title: Categories
-  url: /categories/
-- title: Tags
-  url: /tags/
-```
-
-The navigation bar also supports dropdown submenus:
-
-```yml
-- title: About
-  url: /about/
-- title: Categories
-  url: /categories/
-- title: Tags
-  url: /tags/
-- title: More
-  sublinks:
-    - title: FAQ
-      url: /faq/
-    - title: Docs
-      url: /docs/
-```
-
-### Social Media
-
-You can create a file `_data/social.yml` to configure links to your social media. For example,
-
-```yml
-- title: Twitter
-  url: https://twitter.com/ngzhio
-  icon: fab fa-twitter
-- title: GitHub
-  url: https://github.com/ngzhio/jekyll-theme-hamilton
-  icon: fab fa-github
-```
-
-### Skins
-
-You can select a skin by setting `skin` in `_config.yml`. The built-in skins include `daylight`, `midnight`, `sunrise`, and `sunset`. If you don't specify any skin, Hamilton would dynamically select one in these built-in skins according to different hours in a day.
-
-You can also customize a new skin, for example, a skin called `solarized`. You need to copy [`_sass/hamilton/skins/daylight.scss`](_sass/hamilton/skins/daylight.scss) into your repository and then rename it to `solarized.scss`, and adjust some colors in that file. Finally, specify `skin: solarized` in `_config.yml`.
-
-### More Customized Styles
-
-If you want to create more CSS styles in your site, creating a file `_sass/hamilton/custom-styles.scss`, and putting your code in there, Hamilton would automatically refer to them.
-
-## License
-
-The theme is available as open source under the terms of the [MIT License](LICENSE.txt).
+- **완벽주의 경계**: 거창한 논문급 글만 쓰려 하지 말고, "오늘 해결한 문제 1개" 또는 "읽은 논문 핵심 3줄 + 내 의견" 수준의 짧은 노트도 `ai-tech`에 가볍게 발행하세요.
+- **기존 글 보관**: 마이그레이션 전 Jekyll 포스트 3개와 이미지는 `_drafts/legacy-jekyll/`에 보관되어 있어 공개 빌드에는 노출되지 않습니다.

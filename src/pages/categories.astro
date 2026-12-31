@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../config/site';
+
+const posts = await getCollection('posts', ({ data }) => !data.draft);
+const counts = Object.fromEntries(CATEGORIES.map((c) => [c.id, 0])) as Record<
+  string,
+  number
+>;
+for (const post of posts) {
+  counts[post.data.category] = (counts[post.data.category] ?? 0) + 1;
+}
+---
+
+<BaseLayout
+  title="Categories"
+  description="J.H.CHOI 블로그의 4대 핵심 카테고리 및 발행 주기 안내"
+>
+  <section class="page-header">
+    <div class="container">
+      <h1>Categories</h1>
+      <p>
+        퍼블릭 브랜딩(외부 공개)과 프라이빗 기록(Notion)을 분리하고,
+        지속 가능한 운영을 위해 4개의 핵심 축으로 단순화한 카테고리 구조입니다.
+      </p>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="category-grid">
+      {CATEGORIES.map((cat) => (
+        <a href={`/?category=${cat.id}`} class="category-card">
+          <div>
+            <div class="category-card-top">
+              <h2>{cat.label}</h2>
+              <span class="category-card-count">{counts[cat.id] ?? 0} posts</span>
+            </div>
+            <p>{cat.description}</p>
+          </div>
+          <div class="category-card-meta">
+            <span>권장 주기: {cat.cadence}</span>
+            {cat.note && <span>{cat.note}</span>}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

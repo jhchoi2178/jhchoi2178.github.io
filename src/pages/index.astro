@@ -1,0 +1,305 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES, SITE, formatDate, getCategoryMeta } from '../config/site';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const posts = allPosts.sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const categoryCounts = Object.fromEntries(
+  CATEGORIES.map((c) => [c.id, 0])
+) as Record<string, number>;
+
+for (const post of posts) {
+  categoryCounts[post.data.category] =
+    (categoryCounts[post.data.category] ?? 0) + 1;
+}
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container">
+      <p class="hero-eyebrow">{SITE.role} · Research Notes</p>
+      <h1 class="hero-title">{SITE.authorKo} ({SITE.author})</h1>
+      <p class="hero-desc">
+        AI 연구와 모델 최적화, Jarvis(Life OS)·게임 개발 기록, 자산 액수를 배제한 투자·매크로 분석,
+        그리고 분기·연간 회고를 아카이빙하는 공개 연구 노트입니다.
+      </p>
+      <div class="hero-meta">
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <a href="/categories/">4개 카테고리 안내</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls-section" aria-label="포스트 필터 및 검색">
+    <div class="container">
+      <div class="controls-top">
+        <div class="filter-tabs" role="tablist" aria-label="카테고리 필터">
+          <button
+            type="button"
+            class="filter-tab active"
+            data-category="all"
+            role="tab"
+            aria-selected="true"
+          >
+            <span>All</span>
+            <span class="filter-count">{posts.length}</span>
+          </button>
+          {CATEGORIES.map((cat) => (
+            <button
+              type="button"
+              class="filter-tab"
+              data-category={cat.id}
+              role="tab"
+              aria-selected="false"
+            >
+              <span>{cat.shortLabel}</span>
+              <span class="filter-count">{categoryCounts[cat.id] ?? 0}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="search-wrap">
+          <svg
+            class="search-icon"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            id="post-search"
+            class="search-input"
+            placeholder="제목, 태그, 내용 검색..."
+            aria-label="제목, 태그, 요약 검색"
+            autocomplete="off"
+          />
+          <span class="search-shortcut" aria-hidden="true">/</span>
+        </div>
+      </div>
+
+      <div id="active-tag-bar" class="active-tag-bar" aria-live="polite">
+        <span id="active-tag-text"></span>
+        <button type="button" id="clear-filters-btn" class="clear-filter-btn">
+          필터 초기화
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" aria-label="포스트 목록">
+    {posts.length > 0 ? (
+      <>
+        <ul class="post-list" id="post-list">
+          {posts.map((post) => {
+            const cat = getCategoryMeta(post.data.category);
+            const searchBlob = [
+              post.data.title,
+              post.data.summary,
+              cat.label,
+              ...post.data.tags,
+            ]
+              .join(' ')
+              .toLowerCase();
+            return (
+              <li
+                class="post-item"
+                data-category={post.data.category}
+                data-tags={post.data.tags.map((t) => t.toLowerCase()).join(',')}
+                data-search={searchBlob}
+              >
+                <a href={`/posts/${post.id}/`} class="post-link">
+                  <div class="post-date-col">
+                    <time
+                      class="post-date"
+                      datetime={post.data.date.toISOString()}
+                    >
+                      {formatDate(post.data.date)}
+                    </time>
+                    <span class="post-cat-label">{cat.shortLabel}</span>
+                  </div>
+                  <div class="post-main-col">
+                    <h2 class="post-title">{post.data.title}</h2>
+                    <p class="post-summary">{post.data.summary}</p>
+                    {post.data.tags.length > 0 && (
+                      <div class="tag-row">
+                        {post.data.tags.map((tag) => (
+                          <button
+                            type="button"
+                            class="tag-chip"
+                            data-tag-filter={tag}
+                          >
+                            #{tag}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div id="filter-empty" class="empty-state" hidden>
+          <h3>조건에 맞는 글이 없습니다</h3>
+          <p>다른 카테고리나 검색어로 다시 찾아보세요.</p>
+        </div>
+      </>
+    ) : (
+      <div class="empty-state">
+        <h3>아직 공개된 글이 없습니다</h3>
+        <p>
+          <code>src/content/posts/</code> 폴더에 새 마크다운 글을 작성하고
+          <code>draft: false</code>로 전환하면 자동으로 표시됩니다.
+          기존 Jekyll 포스트는 <code>_drafts/legacy-jekyll/</code>에 안전하게 보관되어 있습니다.
+        </p>
+      </div>
+    )}
+  </section>
+
+  <script is:inline>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll('.filter-tab'));
+      const items = Array.from(document.querySelectorAll('#post-list .post-item'));
+      const searchInput = document.getElementById('post-search');
+      const emptyBox = document.getElementById('filter-empty');
+      const activeBar = document.getElementById('active-tag-bar');
+      const activeText = document.getElementById('active-tag-text');
+      const clearBtn = document.getElementById('clear-filters-btn');
+      const tagButtons = Array.from(document.querySelectorAll('[data-tag-filter]'));
+
+      if (!tabs.length) return;
+
+      const params = new URLSearchParams(window.location.search);
+      let activeCategory = params.get('category') || 'all';
+      let activeTag = (params.get('tag') || '').toLowerCase();
+      let query = (params.get('q') || '').toLowerCase().trim();
+
+      if (searchInput && query) {
+        searchInput.value = params.get('q') || '';
+      }
+
+      function syncURL() {
+        const url = new URL(window.location.href);
+        if (activeCategory && activeCategory !== 'all') {
+          url.searchParams.set('category', activeCategory);
+        } else {
+          url.searchParams.delete('category');
+        }
+        if (activeTag) {
+          url.searchParams.set('tag', activeTag);
+        } else {
+          url.searchParams.delete('tag');
+        }
+        if (query) {
+          url.searchParams.set('q', query);
+        } else {
+          url.searchParams.delete('q');
+        }
+        window.history.replaceState({}, '', url);
+      }
+
+      function applyFilters() {
+        tabs.forEach((tab) => {
+          const isMatch = tab.dataset.category === activeCategory;
+          tab.classList.toggle('active', isMatch);
+          tab.setAttribute('aria-selected', String(isMatch));
+        });
+
+        let visibleCount = 0;
+        items.forEach((item) => {
+          const catMatch =
+            activeCategory === 'all' || item.dataset.category === activeCategory;
+          const tags = (item.dataset.tags || '').split(',').filter(Boolean);
+          const tagMatch = !activeTag || tags.includes(activeTag);
+          const searchBlob = item.dataset.search || '';
+          const queryMatch = !query || searchBlob.includes(query);
+
+          const show = catMatch && tagMatch && queryMatch;
+          item.hidden = !show;
+          if (show) visibleCount++;
+        });
+
+        if (emptyBox) {
+          emptyBox.hidden = visibleCount > 0 || items.length === 0;
+        }
+
+        if (activeBar && activeText) {
+          const notes = [];
+          if (activeTag) notes.push(`태그: #${activeTag}`);
+          if (query) notes.push(`검색어: "${query}"`);
+          if (notes.length > 0) {
+            activeText.textContent = `${notes.join(' · ')} (${visibleCount}건)`;
+            activeBar.classList.add('visible');
+          } else {
+            activeBar.classList.remove('visible');
+          }
+        }
+
+        syncURL();
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeCategory = tab.dataset.category || 'all';
+          applyFilters();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          query = (e.target.value || '').toLowerCase().trim();
+          applyFilters();
+        });
+      }
+
+      tagButtons.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const tag = (btn.dataset.tagFilter || '').toLowerCase();
+          activeTag = activeTag === tag ? '' : tag;
+          applyFilters();
+        });
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          activeCategory = 'all';
+          activeTag = '';
+          query = '';
+          if (searchInput) searchInput.value = '';
+          applyFilters();
+        });
+      }
+
+      // Keyboard shortcut: press '/' to focus search
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.key === '/' &&
+          document.activeElement !== searchInput &&
+          !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')
+        ) {
+          e.preventDefault();
+          searchInput?.focus();
+        }
+      });
+
+      applyFilters();
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="About"
+  description={`${SITE.authorKo}(${SITE.author}) — ${SITE.role} 소개 및 블로그 운영 원칙`}
+>
+  <section class="page-header">
+    <div class="container-read">
+      <h1>About</h1>
+      <p>AI Scientist 최재현의 공개 연구 노트 및 아카이브입니다.</p>
+    </div>
+  </section>
+
+  <section class="about-section">
+    <div class="container-read prose">
+      <div class="about-profile">
+        <img src="/avatar.png" alt={SITE.author} class="about-avatar" width="72" height="72" />
+        <div>
+          <h2 style="margin: 0 0 4px; border: 0; padding: 0;">{SITE.authorKo} ({SITE.author})</h2>
+          <p style="margin: 0; color: var(--ink-secondary);">{SITE.role}</p>
+        </div>
+      </div>
+
+      <p>
+        이 블로그는 직접 통제 가능한 <strong>Astro + GitHub Pages</strong> 기반의 정적 사이트로,
+        커리어·전문성·일관된 정체성과 관련된 공개 글만 엄선해 발행합니다.
+      </p>
+
+      <h2>주요 관심 영역</h2>
+      <ul>
+        <li><strong>AI &amp; Research</strong>: 논문 리뷰, 모델 최적화, 트러블슈팅, 실무 엔지니어링 팁</li>
+        <li><strong>Projects</strong>: Jarvis(Life OS) 아키텍처·배포기, 스팀 게임 개발 일지</li>
+        <li><strong>Investing &amp; Macro</strong>: 기업 평가, 섹터·매크로 분석, 포트폴리오 회고</li>
+        <li><strong>Essays &amp; Retro</strong>: 분기 독서 서평, 연간 만다라트 회고, 전시·음악회 감상</li>
+      </ul>
+
+      <div class="about-policy-box">
+        <h3>공개 / 비공개 분리 원칙</h3>
+        <p>
+          짧은 일기, 감정 기록, 디지털 디톡스 로그, 개인 자산 액수·지출 내역, 대인관계 메모 등
+          내밀한 기록은 <strong>Notion(비공개)</strong>에서 관리하고,
+          외부에 공유했을 때 가치 있는 정제된 글만 이곳에 발행합니다.
+        </p>
+      </div>
+
+      <h2>Contact</h2>
+      <ul>
+        <li>GitHub: <a href={SITE.github} target="_blank" rel="noopener noreferrer">github.com/jhchoi2178</a></li>
+        <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li>Feed: <a href="/rss.xml">RSS Feed</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

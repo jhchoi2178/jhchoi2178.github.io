@@ -1,0 +1,54 @@
+---
+import { SITE } from '../config/site';
+
+const { enabled, repo, repoId, category, categoryId } = SITE.giscus;
+const ready = enabled && repo && repoId && categoryId;
+---
+
+{ready && (
+  <section class="giscus-section" style="margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border);" aria-label="Comments">
+    <div id="giscus-container"></div>
+    <script
+      is:inline
+      define:vars={{ repo, repoId, category, categoryId }}
+    >
+      (() => {
+        const container = document.getElementById('giscus-container');
+        if (!container) return;
+
+        function getTheme() {
+          return document.documentElement.getAttribute('data-theme') === 'dark'
+            ? 'dark_dimmed'
+            : 'light';
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.setAttribute('data-repo', repo);
+        script.setAttribute('data-repo-id', repoId);
+        script.setAttribute('data-category', category);
+        script.setAttribute('data-category-id', categoryId);
+        script.setAttribute('data-mapping', 'pathname');
+        script.setAttribute('data-strict', '0');
+        script.setAttribute('data-reactions-enabled', '1');
+        script.setAttribute('data-emit-metadata', '0');
+        script.setAttribute('data-input-position', 'bottom');
+        script.setAttribute('data-theme', getTheme());
+        script.setAttribute('data-lang', 'ko');
+        script.setAttribute('crossorigin', 'anonymous');
+        script.async = true;
+        container.appendChild(script);
+
+        window.addEventListener('themechange', (e) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe || !iframe.contentWindow) return;
+          const theme = e.detail?.theme === 'dark' ? 'dark_dimmed' : 'light';
+          iframe.contentWindow.postMessage(
+            { giscus: { setConfig: { theme } } },
+            'https://giscus.app'
+          );
+        });
+      })();
+    </script>
+  </section>
+)}
